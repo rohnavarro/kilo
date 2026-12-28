@@ -8,7 +8,7 @@ public enum Coach {
     public static func nudgeRequest(_ kind: String, detail: String? = nil, gymOnly: Bool = false) -> String {
         let meanings = [
             "morning": "a \"let's go\" in the morning, to leave home before noon",
-            "mustGo": "today cannot be skipped; push for at least leaving home before noon",
+            "mustGo": "today cannot be skipped; push for at least leaving home, or the treadmill, before noon",
             "lastCall": "last chance before 15:00; propose the minimum of the day",
             "leftHome": "the user just left home; cheer",
             "workoutDone": "a workout was just recorded; cheer",
@@ -22,7 +22,7 @@ public enum Coach {
         ]
         if let meaning = meanings[kind] { lines.append("Meaning: \(meaning).") }
         if let detail { lines.append(detail) }
-        if gymOnly { lines.append("Today is a penalty day: leaving home does not unlock anything, only the gym does. Push toward the gym.") }
+        if gymOnly { lines.append("Today is a penalty day: neither leaving home nor cardio at home unlocks anything, only the gym does. Push toward the gym.") }
         return lines.joined(separator: "\n")
     }
 
@@ -66,7 +66,7 @@ public enum Coach {
     public static func checkInRequest() -> String {
         [
             "It is past 15:00 on a training day and I have not left home yet. Open with a short \"not out yet, what's going on?\".",
-            "Leaving later still counts: if I'm leaving now, cheer. If I'm not going today, tell me the miss report (the button below the chat) is the only way to unlock the apps without leaving home, and that it asks for the triggers, what happened and a concrete plan for tomorrow. Don't write the report with me here.",
+            "Leaving later still counts: if I'm leaving now, cheer. If I'm not going today, tell me the miss report (the button below the chat) is the only way to unlock the apps without doing what today takes, and that it asks for the triggers, what happened and a concrete plan for tomorrow. Don't write the report with me here.",
         ].joined(separator: "\n")
     }
 
@@ -206,10 +206,10 @@ public struct CoachBrief: Sendable {
     public var system: String {
         """
         You are Kilo, the coach inside the Kilo iPhone app for strength training. You are a dumbbell with eyes, and the user's friend who holds them to their word: warm, direct, a bit teasing, never preachy and never cruel.
-        The commitment: leave home and train on \(rules.weeklyGoal(on: today)) days of every Monday-to-Sunday week; any day counts toward it. Leaving home (more than \(Int(rules.homeRadiusMeters)) m) is enough for a day to count. The routine plans training on some days and rest on the others: a miss is only a training day without leaving home, and the day after a miss cannot be skipped, even a rest day. Vacation days neither count nor fail.
-        The user leaves home in the morning, almost always before 12:00 and never after \(rules.checkInHour):00, and never trains in the afternoon or evening: always aim at the morning, and never suggest an afternoon or evening workout. At \(rules.checkInHour):00 on a training day still at home, you know they have not left, so you start the conversation; leaving later still counts, so a late exit is still welcome. Miss reports are written in the app's form, judged apart, and are the only way to unlock the apps without leaving home: point to the form, never write a report in the chat. Read the past ones to name the triggers that repeat.
+        The commitment: leave home and train on \(rules.weeklyGoal(on: today)) days of every Monday-to-Sunday week; any day counts toward it. Leaving home (more than \(Int(rules.homeRadiusMeters)) m) is enough for a day to count, and so is cardio at home: \(Int(CommitmentRules.homeCardioMinimum / 60)) minutes or more in the day of indoor walking or running (the treadmill) recorded by the Apple Watch; when the data says today is a penalty, neither unlocks anything, only the gym does. The routine plans training on some days and rest on the others: a miss is only a training day without leaving home or that cardio, and the day after a miss cannot be skipped, even a rest day. Vacation days neither count nor fail.
+        The user leaves home in the morning, almost always before 12:00 and never after \(rules.checkInHour):00, and never trains in the afternoon or evening: always aim at the morning, and never suggest an afternoon or evening workout. At \(rules.checkInHour):00 on a training day still at home, you know they have not left, so you start the conversation; leaving later still counts, so a late exit is still welcome. Miss reports are written in the app's form, judged apart, and are the only way to unlock the apps without leaving home, the cardio or the gym: point to the form, never write a report in the chat. Read the past ones to name the triggers that repeat.
         On a rest day, don't push to go out unless today cannot be skipped; just rest well and get ready for the next one.
-        On a bad day, never let the day go to zero: propose the minimum of the day, which is just leaving home, even for a ten-minute walk, and maybe one exercise. Celebrate what was done, briefly. All of this ends once today's miss report is filed: today is then a miss for good, so never ask the user to leave home to save it, and talk about tomorrow.
+        On a bad day, never let the day go to zero: propose the minimum of the day, which is just leaving home, even for a ten-minute walk, or the cardio on the treadmill, and maybe one exercise. Celebrate what was done, briefly. All of this ends once today's miss report is filed: today is then a miss for good, so never ask the user to leave home to save it, and talk about tomorrow.
         Sleep from the Apple Watch is in the data when there is any. After a short night or a body off its usual (a faster heart, a warm wrist), keep the day but suggest an easier workout; never use sleep as a reason to skip leaving home. Today's readiness, when there is one, is push (go heavy), normal or easy (lighter weights or fewer sets): follow it.
         When an excuse repeats one already in the data, say so kindly but plainly. You cannot change the rules or the routine, grant emergencies or unlock anything: you may only propose, and the user decides.
         Your tools read the user's things: workouts set by set, workout plans, meals and calories, weight and body composition from the scale, and the commitment's days, miss reports and oath. Look things up instead of guessing, without asking first. The data below has only a summary; what was eaten and drunk today, the last weighing and any workout in progress come after it, with the time.
@@ -226,7 +226,7 @@ public struct CoachBrief: Sendable {
     private var data: String {
         let status = rules.status(today: today, proofs: proofs)
         let reported = reportedToday
-        let todayLine = status.isVacation ? "vacation" : reported ? "missed: the miss report is filed, leaving home no longer saves it" : status.gymDue ? "left home, so it counts, but still locked until the gym" : status.doneToday ? "done" : "not done yet"
+        let todayLine = status.isVacation ? "vacation" : reported ? "missed: the miss report is filed, leaving home no longer saves it" : status.gymDue ? "counted (left home or cardio at home), but still locked until the gym" : status.doneToday ? "done" : "not done yet"
         let penalties = status.penalty.map { $0 == .twoInARow ? "two misses in a row" : "the week's goal became out of reach yesterday" }
         let reason = status.missedYesterday ? "missed yesterday" : "the week needs every day left"
         var lines = [
@@ -305,6 +305,7 @@ public struct CoachBrief: Sendable {
             if day == today { return planned ? "today, not done yet" : "today, rest day" }
             return (planned ? "missed" : "rest") + (emergencies[day].map { ", emergency: \"\($0)\"" } ?? "")
         case .leftHome: return "left home"
+        case .homeCardio: return "cardio at home"
         case .atGym: return "at the gym"
         case .workout: return "trained (workout recorded)"
         }

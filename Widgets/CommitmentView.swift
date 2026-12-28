@@ -59,7 +59,7 @@ struct CommitmentView: View {
         return switch snapshot.todayLine {
         case .vacation: "Vacation"
         case .missed: "Today is a miss. On to tomorrow."
-        case .gymDue: test ? "Left home (test: it would take the gym)" : "Left home — the gym unlocks today"
+        case .gymDue: test ? "Counted (test: it would take the gym)" : "Counted — only the gym unlocks today"
         case .done: "Done today"
         case .penalty: test ? "Penalty day (test)" : "Penalty day: gym only"
         case .must: "Today is a must"

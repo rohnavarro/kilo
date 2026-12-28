@@ -90,7 +90,7 @@ public enum ReviewJudge {
     /// Instructions for Claude.
     public static func system(rules: EmergencyRules) -> String {
         """
-        You judge a report written by someone who did not go to train on a planned day. The app locks their phone until they leave home; this report is the only other way out, and an approved report still counts the day as a miss.
+        You judge a report written by someone who did not go to train on a planned day. The app locks their phone until they leave home or do 20 minutes of cardio at home (on a penalty day, until the gym); this report is the only other way out, and an approved report still counts the day as a miss.
         Approve only when all three answers are real:
         1. triggers: concrete things that pulled them away (e.g. "on the phone until 2 a.m.", "a work call at 8"), not "laziness" or "I didn't feel like it".
         2. what happened: an honest account of the day, in their own words.

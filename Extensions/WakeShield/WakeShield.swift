@@ -14,11 +14,11 @@ final class WakeShield: ShieldConfigurationDataSource {
             backgroundBlurStyle: .systemUltraThinMaterialDark,
             backgroundColor: UIColor(Color.screen),
             icon: UIImage(systemName: gymOnly ? "dumbbell" : "figure.walk")?.withTintColor(UIColor(Color.done), renderingMode: .alwaysOriginal),
-            title: .init(text: gymOnly ? String(localized: "Go to the gym first") : String(localized: "Leave home first"), color: .white),
+            title: .init(text: gymOnly ? String(localized: "Go to the gym first") : String(localized: "Leave home or use the treadmill"), color: .white),
             subtitle: .init(
                 text: gymOnly
                     ? String(localized: "Penalty day: everything opens again once you get to the gym. Discord, WhatsApp, Spotify and Kilo stay open.")
-                    : String(localized: "Everything opens again as soon as you leave home. Discord, WhatsApp, Spotify and Kilo stay open."),
+                    : String(localized: "Everything opens again once you leave home or do 20 minutes on the treadmill. Discord, WhatsApp, Spotify and Kilo stay open."),
                 color: .lightGray),
             primaryButtonLabel: .init(text: String(localized: "OK"), color: UIColor(Color.onPlate)),
             primaryButtonBackgroundColor: UIColor(Color.plate))

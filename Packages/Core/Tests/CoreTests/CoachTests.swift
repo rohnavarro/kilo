@@ -117,7 +117,7 @@ private func brief(today: String = "2026-12-17", proofs: [String: Proof] = proof
 @Test func checkInPointsToTheFormAndReportsAreReadBack() {
     let checkIn = Coach.checkInRequest()
     #expect(checkIn.contains("not out yet, what's going on?"))
-    #expect(checkIn.contains("only way to unlock the apps without leaving home"))
+    #expect(checkIn.contains("only way to unlock the apps without doing what today takes"))
     #expect(checkIn.contains("Don't write the report with me here."))
     let report = Coach.reportRequest(day: "2026-12-16", review: MissReview(triggers: "late meeting", whatHappened: "couch", plan: "leave at 07:00", at: Date(timeIntervalSince1970: 0)))
     #expect(report.hasPrefix("I just wrote the miss report for 2026-12-16."))
@@ -151,7 +151,7 @@ private func brief(today: String = "2026-12-17", proofs: [String: Proof] = proof
 
 @Test func leavingHomeOnAPenaltyDayIsNotCalledDone() {
     let brief = CoachBrief(today: "2026-12-17", time: "09:00", language: "en", rules: CommitmentRules(), proofs: ["2026-12-14": .leftHome, "2026-12-17": .leftHome])
-    #expect(brief.system.contains("Today: left home, so it counts, but still locked until the gym."))
+    #expect(brief.system.contains("Today: counted (left home or cardio at home), but still locked until the gym."))
     #expect(Coach.nudgeRequest("leftHome", gymOnly: true).contains("only the gym does"))
 }
 

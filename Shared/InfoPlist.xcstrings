@@ -42,13 +42,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Heart rate is recorded together with your sets. Your sleep, with its stages, heart rate and its variability, breathing, wrist temperature and blood oxygen, shows in the Sleep tab, sets the morning alarm and helps the coach; with a Claude key or a server of yours, it is sent to Claude and to that server. Your weight sets your daily calorie goal, and your steps and active calories show in each day's summary."
+            "value": "Heart rate is recorded together with your sets. Your sleep, with its stages, heart rate and its variability, breathing, wrist temperature and blood oxygen, shows in the Sleep tab, sets the morning alarm and helps the coach; with a Claude key or a server of yours, it is sent to Claude and to that server. Your weight sets your daily calorie goal, and your steps and active calories show in each day's summary. Indoor walks and runs recorded by your Apple Watch count the day as cardio at home."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "A frequência cardíaca é gravada junto com as suas séries. O seu sono, com as fases, os batimentos e a variabilidade deles, a respiração, a temperatura do pulso e o oxigênio no sangue, aparece na aba Sono, define o alarme da manhã e ajuda o coach; com uma chave da Claude ou um servidor seu, ele é enviado à Claude e a esse servidor. O seu peso define a meta diária de calorias, e os seus passos e calorias ativas aparecem no resumo de cada dia."
+            "value": "A frequência cardíaca é gravada junto com as suas séries. O seu sono, com as fases, os batimentos e a variabilidade deles, a respiração, a temperatura do pulso e o oxigênio no sangue, aparece na aba Sono, define o alarme da manhã e ajuda o coach; com uma chave da Claude ou um servidor seu, ele é enviado à Claude e a esse servidor. O seu peso define a meta diária de calorias, e os seus passos e calorias ativas aparecem no resumo de cada dia. As caminhadas e corridas em ambiente fechado gravadas pelo Apple Watch contam o dia como cardio em casa."
           }
         }
       }
