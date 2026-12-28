@@ -56,6 +56,7 @@ struct PhoneApp: App {
             Task { @MainActor in await WakeAlarm.reschedule() }
         }
         CommitmentLocation.shared.start()
+        HomeCardio.start()
         WhereAreYou.start(library: library)
         let coach = CoachSession(library: library, active: active)
         _coach = State(initialValue: coach)
@@ -159,6 +160,7 @@ struct PhoneApp: App {
                 Task { await WakeAlarm.reschedule() }
                 Task { await library.server.sync() }
                 Task { await CommitmentLocation.shared.checkNow() }
+                Task { await HomeCardio.open() }
                 Task { await CoachNotifications.reschedule(library: library) }
                 // Last night reaches the coach and the server, and its heart rate the watch's plan for tonight.
                 Task {
@@ -250,12 +252,12 @@ struct LockStrip: View {
                     if review {
                         Text("Test: it would be locked until yesterday's report")
                     } else if WakeShared.penalty().isEmpty {
-                        Text("Test: it would be locked until you leave home")
+                        Text("Test: it would be locked until you leave home or do 20 min on the treadmill")
                     } else {
                         Text("Test: penalty day, it would be locked until the gym")
                     }
                 } else if WakeShared.penalty().isEmpty {
-                    Text("Locked until you leave home")
+                    Text("Locked until you leave home or do 20 min on the treadmill")
                 } else {
                     Text("Locked until you get to the gym")
                 }

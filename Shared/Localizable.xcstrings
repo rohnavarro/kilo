@@ -482,13 +482,13 @@
         }
       }
     },
-    "Test: it would be locked until you leave home": {
+    "Test: it would be locked until you leave home or do 20 min on the treadmill": {
       "extractionState": "manual",
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Teste: estaria bloqueado até você sair de casa"
+            "value": "Teste: estaria bloqueado até você sair de casa ou fazer 20 min de esteira"
           }
         }
       }
@@ -614,13 +614,13 @@
         }
       }
     },
-    "Left home (test: it would take the gym)": {
+    "Counted (test: it would take the gym)": {
       "extractionState": "manual",
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Saiu de casa (teste: faltaria a academia)"
+            "value": "Já contou (teste: faltaria a academia)"
           }
         }
       }
@@ -2253,13 +2253,23 @@
         }
       }
     },
-    "The miss report is the only way to unlock the apps without leaving home.": {
+    "The miss report is the only way to unlock the apps without going to the gym.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O relatório da falta é o único jeito de liberar os apps sem ir à academia."
+          }
+        }
+      }
+    },
+    "The miss report is the only way to unlock the apps without leaving home or doing 20 minutes on the treadmill.": {
       "extractionState": "manual",
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O relatório da falta é o único jeito de liberar os apps sem sair de casa."
+            "value": "O relatório da falta é o único jeito de liberar os apps sem sair de casa nem fazer 20 minutos de esteira."
           }
         }
       }
@@ -4035,13 +4045,13 @@
         }
       }
     },
-    "The same time every day: inside the window, the watch wakes you in light sleep, and the alarm rings at its end at the latest. Until you leave home, only the apps you choose stay open. The oath needs the front camera; the image never leaves the iPhone.": {
+    "The same time every day: inside the window, the watch wakes you in light sleep, and the alarm rings at its end at the latest. Until you leave home or do 20 minutes on the treadmill, only the apps you choose stay open. The oath needs the front camera; the image never leaves the iPhone.": {
       "extractionState": "manual",
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Todo dia no mesmo horário: dentro da janela, o relógio te acorda no sono leve, e o alarme toca no fim dela no máximo. Até você sair de casa, só os apps escolhidos ficam abertos. O juramento usa a câmera frontal; a imagem nunca sai do iPhone."
+            "value": "Todo dia no mesmo horário: dentro da janela, o relógio te acorda no sono leve, e o alarme toca no fim dela no máximo. Até você sair de casa ou fazer 20 minutos de esteira, só os apps escolhidos ficam abertos. O juramento usa a câmera frontal; a imagem nunca sai do iPhone."
           }
         }
       }
@@ -4079,13 +4089,13 @@
         }
       }
     },
-    "Everything opens again as soon as you leave home. Discord, WhatsApp, Spotify and Kilo stay open.": {
+    "Everything opens again once you leave home or do 20 minutes on the treadmill. Discord, WhatsApp, Spotify and Kilo stay open.": {
       "extractionState": "manual",
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tudo abre de novo assim que você sair de casa. Discord, WhatsApp, Spotify e Kilo continuam abertos."
+            "value": "Tudo abre de novo quando você sair de casa ou fizer 20 minutos de esteira. Discord, WhatsApp, Spotify e Kilo continuam abertos."
           }
         }
       }
@@ -4112,13 +4122,13 @@
         }
       }
     },
-    "Leave home first": {
+    "Leave home or use the treadmill": {
       "extractionState": "manual",
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Saia de casa primeiro"
+            "value": "Saia de casa ou faça esteira"
           }
         }
       }
@@ -4145,13 +4155,13 @@
         }
       }
     },
-    "Locked until you leave home": {
+    "Locked until you leave home or do 20 min on the treadmill": {
       "extractionState": "manual",
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bloqueado até você sair de casa"
+            "value": "Bloqueado até você sair de casa ou fazer 20 min de esteira"
           }
         }
       }
@@ -7126,13 +7136,13 @@
         }
       }
     },
-    "Left home — the gym unlocks today": {
+    "Counted — only the gym unlocks today": {
       "extractionState": "manual",
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Saiu de casa — hoje só a academia libera"
+            "value": "Já contou — hoje só a academia libera"
           }
         }
       }
@@ -8017,13 +8027,13 @@
         }
       }
     },
-    "Past 2 p.m. and nothing. Stay in and your streak goes back to zero.": {
+    "Past 2 p.m. and nothing. Skip today and your streak goes back to zero.": {
       "extractionState": "manual",
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Passou das 14h e nada. Se ficar aí, sua sequência volta pro zero."
+            "value": "Passou das 14h e nada. Se faltar hoje, sua sequência volta pro zero."
           }
         }
       }
@@ -8127,13 +8137,13 @@
         }
       }
     },
-    "I'm looking at the clock.\nLeave now, or I write \"stayed home\" with date and everything.": {
+    "I'm looking at the clock.\nMove now, or I write \"skipped\" with date and everything.": {
       "extractionState": "manual",
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "tô olhando o relógio\nsai agora ou eu anoto \"ficou em casa\" com data e tudo"
+            "value": "tô olhando o relógio\nse mexe agora ou eu anoto \"faltou\" com data e tudo"
           }
         }
       }
@@ -8149,13 +8159,13 @@
         }
       }
     },
-    "It's 2 p.m.\nIf you don't leave today, your %lld-day streak goes to zero.\nAnd tomorrow there's no day off.": {
+    "It's 2 p.m.\nIf you skip today, your %lld-day streak goes to zero.\nAnd tomorrow there's no day off.": {
       "extractionState": "manual",
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "14h\nse não sair hoje, a sequência de %lld dias volta pra zero\ne amanhã não vai ter folga"
+            "value": "14h\nse faltar hoje, a sequência de %lld dias volta pra zero\ne amanhã não vai ter folga"
           }
         }
       }
@@ -8171,13 +8181,13 @@
         }
       }
     },
-    "It's 3 p.m. So, what happened?\nIf you don't leave, today goes down as a miss.": {
+    "It's 3 p.m. So, what happened?\nIf you skip today, it goes down as a miss.": {
       "extractionState": "manual",
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "15h. e aí, o que houve?\nse não sair, hoje vira falta"
+            "value": "15h. e aí, o que houve?\nse não fizer nada, hoje vira falta"
           }
         }
       }
@@ -8248,13 +8258,13 @@
         }
       }
     },
-    "Shoes on before noon, deal?\nStay in today and your %lld-day streak goes to zero.": {
+    "Shoes on before noon, deal?\nSkip today and your %lld-day streak goes to zero.": {
       "extractionState": "manual",
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "tênis no pé antes do meio-dia, combinado?\nse ficar em casa hoje, a sequência de %lld dias volta pra zero"
+            "value": "tênis no pé antes do meio-dia, combinado?\nse faltar hoje, a sequência de %lld dias volta pra zero"
           }
         }
       }
@@ -9051,13 +9061,13 @@
         }
       }
     },
-    "Stay in and %lld days in a row go to zero.": {
+    "Skip today and %lld days in a row go to zero.": {
       "extractionState": "manual",
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ficar em casa zera %lld dias seguidos."
+            "value": "Faltar hoje zera %lld dias seguidos."
           }
         }
       }

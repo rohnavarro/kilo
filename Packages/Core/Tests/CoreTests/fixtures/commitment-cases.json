@@ -932,5 +932,44 @@
     "twoInARow"
    ]
   }
+ },
+ {
+  "name": "cardio at home makes a normal day count",
+  "today": "2026-12-16",
+  "proofs": {
+   "2026-12-14": 1,
+   "2026-12-15": 4,
+   "2026-12-16": 4
+  },
+  "expect": {
+   "done": 3,
+   "goal": 5,
+   "isVacation": false,
+   "missedYesterday": false,
+   "mustGoToday": false,
+   "doneToday": true,
+   "plannedToday": true,
+   "penalty": []
+  }
+ },
+ {
+  "name": "cardio at home on a penalty day counts toward the week",
+  "today": "2027-01-13",
+  "proofs": {
+   "2026-12-21": 1,
+   "2027-01-13": 4
+  },
+  "expect": {
+   "done": 1,
+   "goal": 5,
+   "isVacation": false,
+   "missedYesterday": true,
+   "mustGoToday": false,
+   "doneToday": true,
+   "plannedToday": true,
+   "penalty": [
+    "twoInARow"
+   ]
+  }
  }
 ]

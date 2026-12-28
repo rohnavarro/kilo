@@ -69,7 +69,7 @@ targets:
         CFBundleLocalizations: [en, pt-BR]
         ITSAppUsesNonExemptEncryption: false
         NSMotionUsageDescription: Motion sensors are recorded to detect your sets and count reps.
-        NSHealthShareUsageDescription: Heart rate is recorded together with your sets. Your sleep, with its stages, heart rate and its variability, breathing, wrist temperature and blood oxygen, shows in the Sleep tab, sets the morning alarm and helps the coach; with a Claude key or a server of yours, it is sent to Claude and to that server. Your weight sets your daily calorie goal, and your steps and active calories show in each day's summary.
+        NSHealthShareUsageDescription: Heart rate is recorded together with your sets. Your sleep, with its stages, heart rate and its variability, breathing, wrist temperature and blood oxygen, shows in the Sleep tab, sets the morning alarm and helps the coach; with a Claude key or a server of yours, it is sent to Claude and to that server. Your weight sets your daily calorie goal, and your steps and active calories show in each day's summary. Indoor walks and runs recorded by your Apple Watch count the day as cardio at home.
         NSHealthUpdateUsageDescription: Your workouts, scale weighings and the meals and water you log are saved to Apple Health, and a workout session keeps the sensors running.
         NSAlarmKitUsageDescription: The morning alarm wakes you inside your window so you get up and leave home to train.
         NSCameraUsageDescription: The front camera checks that you are reading the morning oath; that image stays on this iPhone and is never saved. The back camera reads barcodes and photographs your meals to estimate their calories.
@@ -86,6 +86,8 @@ targets:
       path: Generated/Phone.entitlements
       properties:
         com.apple.developer.healthkit: true
+        # A workout recorded by the watch wakes the app, so cardio at home lifts the block (iOS/HomeCardio.swift).
+        com.apple.developer.healthkit.background-delivery: true
         com.apple.developer.family-controls: true
         com.apple.security.application-groups: [group.dev.rodrigonava.lift]
         com.apple.developer.weatherkit: true

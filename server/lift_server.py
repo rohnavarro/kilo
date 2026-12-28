@@ -67,7 +67,7 @@ TEXT = {
                rules="Mudanças de dias de treino e férias, últimos 30 dias", trainingDays="dias de treino", vacations="férias",
                weekdays=["seg", "ter", "qua", "qui", "sex", "sáb", "dom"], nothing="nenhuma"),
 }
-PROOFS = ["none", "leftHome", "atGym", "workout"]
+PROOFS = ["none", "leftHome", "atGym", "workout", "homeCardio"]
 DER_PREFIX = bytes.fromhex("302a300506032b6570032100")  # SubjectPublicKeyInfo of an Ed25519 key
 
 # Views are made again on every start, so a new column reaches databases made before it.
@@ -191,7 +191,7 @@ def check_day(name, info):
     """Raises ValueError when a commitment day file isn't what the app sends."""
     date.fromisoformat(name[11:21])
     proof, left, emergencies = info.get("proof"), info.get("leftHomeAt"), info.get("emergencies", [])
-    if not isinstance(proof, int) or isinstance(proof, bool) or not 0 <= proof <= 3:
+    if not isinstance(proof, int) or isinstance(proof, bool) or not 0 <= proof < len(PROOFS):
         raise ValueError("bad proof")
     if left is not None and not is_number(left):
         raise ValueError("bad leftHomeAt")
@@ -645,8 +645,8 @@ def make_handler(path, secret, seed, zone, clock=lambda: datetime.now(timezone.u
                 "mustGoToday": state["mustGoToday"], "vacation": state["isVacation"],
                 "emergency": bool(emergency), "rest": rest, "reviewDue": due, "penalty": state["penalty"],
                 # A rest day that isn't a must is free: reward, not punishment.
-                # On a penalty day only reaching the gym unlocks; leaving home is not enough.
-                "test": test, "unlock": test or not due and (counted.get(today, 0) >= 2 if state["penalty"] else
+                # On a penalty day only reaching the gym unlocks; leaving home and cardio there are not enough.
+                "test": test, "unlock": test or not due and (counted.get(today, 0) in commitment.GYM_PROOFS if state["penalty"] else
                                        state["doneToday"] or state["isVacation"] or (rest and not state["mustGoToday"])),
                 "validUntil": until}, sort_keys=True, separators=(",", ":"))
 

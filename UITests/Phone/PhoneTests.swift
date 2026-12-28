@@ -423,7 +423,7 @@ final class PhoneTests: XCTestCase {
         sleep(8)
         capture("wake-1-oath")
         // The oath closes itself once read to the end, about 20 s; the lock strip is under it.
-        XCTAssertTrue(app.staticTexts["Bloqueado até você sair de casa"].waitForExistence(timeout: 90))
+        XCTAssertTrue(app.staticTexts["Bloqueado até você sair de casa ou fazer 20 min de esteira"].waitForExistence(timeout: 90))
         let notGoing = app.buttons["Não vou hoje"]
         capture("wake-2-locked")
         // The strip takes its own space: the gear on Home stays in reach while locked.

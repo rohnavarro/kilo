@@ -265,7 +265,7 @@ public enum CoachTools {
             var item: [String: JSON] = [
                 "day": .string(day),
                 "plan": .string(rules.isVacation(day) ? "vacation" : rules.isTrainingDay(day) ? "training" : "rest"),
-                "proof": .string(["none", "left home", "at the gym", "workout"][record.counted.rawValue]),
+                "proof": .string(["none", "left home", "at the gym", "workout", "cardio at home"][record.counted.rawValue]),
             ]
             if !record.emergencies.isEmpty {
                 item["emergencies"] = .array(record.emergencies.map { .string("\($0.reason) (\($0.approved ? "approved" : "refused"))") })

@@ -206,11 +206,14 @@ struct CoachView: View {
         }
     }
 
-    /// The way into the miss report form, which belongs to the lock: the only unlock without leaving home.
+    /// The way into the miss report form, which belongs to the lock: the only unlock without going out or training.
     private var reportShortcut: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Staying home today?").font(.headline)
-            Text("The miss report is the only way to unlock the apps without leaving home.").font(.subheadline).foregroundStyle(.secondary)
+            Text(WakeShared.penalty().isEmpty
+                ? "The miss report is the only way to unlock the apps without leaving home or doing 20 minutes on the treadmill."
+                : "The miss report is the only way to unlock the apps without going to the gym.")
+                .font(.subheadline).foregroundStyle(.secondary)
             Button("Write the miss report") { NotificationCenter.default.post(name: .openMissReport, object: nil) }
                 .buttonStyle(PillButtonStyle(isPrimary: true))
         }
