@@ -27,8 +27,15 @@ With sleep on, the app sends `sleep.json` (the last 30 nights with their stages,
 
 - `https://YOUR-SERVER/PASSWORD/` is a web page with today, the week, the streak of weeks that met the goal, this week's miss reviews, the triggers that repeat across reviews, the emergencies and the changes of home, gym, training days and vacations.
 - `https://YOUR-SERVER/READ/today` is today's receipt, signed with Ed25519, for a program on a computer. `READ` is a read-only code made from the password; the web page shows it. See [docs/pc.md](../docs/pc.md).
+- `https://YOUR-SERVER/PANEL/panel` is a read-only summary as JSON, for a dashboard (see [Panel](#panel)).
 - `https://YOUR-SERVER/key` is the public key. The private key is made on first start in `/data/signing.key` (`LIFT_KEY` to move it); keep it with your backups.
 - Days follow the `TZ` time zone, `America/Sao_Paulo` when unset.
+
+## Panel
+
+`GET https://YOUR-SERVER/PANEL/panel` answers JSON for a dashboard: today's commitment status, the streak of days as the Training tab shows it, the week, today's routine with the last weight of each exercise, today's food and water, and the last 7 nights. Never the chat, places, emergencies, reviews' text, profile, memory or weight. With nothing stored it answers nulls, zeros and empty lists.
+
+`PANEL` is another read-only code made from the password (HMAC-SHA256 of `panel`, 32 hex digits); the web page shows it. It opens only this address: every other one answers 404 to it. Days turn in `TZ`.
 
 ## Meals, chat and the rest
 

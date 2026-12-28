@@ -57,6 +57,12 @@ def week(day):
     return [add_days(i, add_days(-date.fromisoformat(day).weekday(), day)) for i in range(7)]
 
 
+def review_due(today, state, reviewed):
+    """Same as CommitmentStore.reviewDue: nothing unlocks until yesterday's miss is reviewed.
+    A miss on the test's last day is not collected once it is over."""
+    return state["missedYesterday"] and not reviewed and add_days(-1, today) != TEST_UNTIL
+
+
 def status(today, proofs, rules):
     def counts(day):
         return proofs.get(day, 0) >= MINIMUM_PROOF

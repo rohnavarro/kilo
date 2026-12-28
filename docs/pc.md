@@ -99,6 +99,7 @@ openssl pkeyutl -verify -pubin -inkey /etc/lift/key.pem -rawin -in receipt.txt -
 - **Assinatura errada ou dia errado:** não libera. Não é falha de rede, é resposta adulterada.
 - **Sem rede ou servidor fora do ar** (a busca falha, `None` acima): o PC não deve travar por uma falha que não é sua. Depois de **2 horas seguidas** sem conseguir resposta nenhuma, libera em modo "sem rede", com aviso na tela e uma linha num log local. Uma resposta válida que chegue nesse meio-tempo decide de novo.
 - O programa só lê. Ele nunca manda nada ao servidor.
+- Para um painel no PC (treino, comida, sono) há outro endereço só de leitura, que não libera nada nem lê o comprovante: veja [Panel](../server/README.md#panel).
 
 ## Ponte com o PC
 

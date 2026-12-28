@@ -28,6 +28,7 @@ import commitment
 import dashboard
 import food_estimate
 import p256
+import panel
 from ed25519 import public_key, sign
 
 MAX_BYTES = 20_000_000  # ten minutes of movement is about 8 MB
@@ -476,6 +477,11 @@ def read_token(secret):
     return hmac.new(secret.encode(), b"read", "sha256").hexdigest()[:32]
 
 
+def panel_token(secret):
+    """Opens only the panel's data (panel.py), so what reads it holds neither the secret nor the PC's code."""
+    return hmac.new(secret.encode(), b"panel", "sha256").hexdigest()[:32]
+
+
 def streak(today, counted, rules):
     """Consecutive weeks meeting the goal; all-vacation weeks are skipped."""
     monday = commitment.week(today)[0]
@@ -502,7 +508,7 @@ def repeated(triggers):
     return [(word, n) for word, n in counts.most_common() if n > 1]
 
 
-def page(t, today, counted, rows, state, token, reviews, due, places, rules, rule_rows):
+def page(t, today, counted, rows, state, token, panel_code, reviews, due, places, rules, rule_rows):
     """The web page, as HTML. `rows` are the emergencies and `places` the changes of home and gym and `rule_rows` those of training days and vacations, their times already local;
     `rules` are what is in force for each day;
     `reviews` are (day, triggers, what happened, plan)."""
@@ -573,7 +579,7 @@ def page(t, today, counted, rows, state, token, reviews, due, places, rules, rul
 <h2>{t['rules']}</h2>
 <ul>{rule_changes}</ul>
 <h2>{t['pc']}</h2>
-<p><code>/{token}/today</code><br><code>/key</code></p>
+<p><code>/{token}/today</code><br><code>/{panel_code}/panel</code><br><code>/key</code></p>
 </body></html>
 """
 
@@ -582,6 +588,7 @@ def make_handler(path, secret, seed, zone, clock=lambda: datetime.now(timezone.u
                  food=food_estimate.make_estimator({}, "")):
     public = public_key(seed)
     token = read_token(secret)
+    panel_code = panel_token(secret)
 
     @lru_cache(maxsize=64)
     def signature(receipt):
@@ -630,9 +637,7 @@ def make_handler(path, secret, seed, zone, clock=lambda: datetime.now(timezone.u
             (emergency, reviewed), = rows
             state = commitment.status(today, counted, rule)
             rest = not state["plannedToday"] and not state["isVacation"]
-            # Same as CommitmentStore.reviewDue: nothing unlocks until the miss is reviewed.
-            # A miss on the test's last day is not collected once it is over.
-            due = state["missedYesterday"] and not reviewed and commitment.add_days(-1, today) != commitment.TEST_UNTIL
+            due = commitment.review_due(today, state, reviewed)
             test = today <= commitment.TEST_UNTIL
             until = datetime.combine(now.date() + timedelta(days=1), time(), zone).isoformat()
             return json.dumps({
@@ -675,8 +680,17 @@ def make_handler(path, secret, seed, zone, clock=lambda: datetime.now(timezone.u
             rule_rows = [(when(at), *rest) for at, *rest in self.read(
                 "SELECT at, kind, day, cancel, training_days, vacations FROM rule_changes WHERE at >= ? ORDER BY at DESC", since)[0]]
             t = TEXT[self.language()]
-            self.send("text/html; charset=utf-8", page(t, today, counted, local, state, token, reviews, state["missedYesterday"] and not reviewed and commitment.add_days(-1, today) != commitment.TEST_UNTIL, places, rule, rule_rows),
+            self.send("text/html; charset=utf-8", page(t, today, counted, local, state, token, panel_code, reviews, commitment.review_due(today, state, reviewed), places, rule, rule_rows),
                       ("Referrer-Policy", "no-referrer"))
+
+        def panel(self):
+            today = clock().astimezone(zone).date().isoformat()
+            db = connect(path)
+            try:
+                data = panel.data(db, today, zone, proofs(db), rules(db), PROOFS)
+            finally:
+                db.close()
+            self.send("application/json", json.dumps(data))
 
         def do_GET(self):
             given, _, rest = self.path.removeprefix("/").partition("/")
@@ -688,6 +702,8 @@ def make_handler(path, secret, seed, zone, clock=lambda: datetime.now(timezone.u
             elif hmac.compare_digest(given.encode(), token.encode()) and rest == "today":
                 text = self.receipt()
                 self.send("application/json", json.dumps({"receipt": text, "signature": signature(text)}))
+            elif hmac.compare_digest(given.encode(), panel_code.encode()) and rest == "panel":
+                self.panel()
             elif hmac.compare_digest(given.encode(), secret.encode()) and rest == "":
                 if self.path.endswith("/"):
                     self.web()
