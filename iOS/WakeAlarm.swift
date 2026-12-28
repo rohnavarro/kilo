@@ -10,7 +10,7 @@ import WatchConnectivity
 
 struct WakeAlarmData: AlarmMetadata {}
 
-/// Stopping the alarm opens the Lift (the oath) and puts the shield up before the user can reach another app.
+/// Stopping the alarm opens the Kilo (the oath) and puts the shield up before the user can reach another app.
 struct WakeStopIntent: LiveActivityIntent {
     static let title: LocalizedStringResource = "Stop alarm"
     static var openAppWhenRun: Bool { true }
@@ -99,8 +99,8 @@ enum WakeAlarm {
         let attributes = AlarmAttributes<WakeAlarmData>(
             presentation: AlarmPresentation(
                 // The stopButton form is deprecated in 26.1, but the newer one doesn't exist on 26.0.
-                alert: .init(title: "Time to get up", stopButton: AlarmButton(text: "Stop", textColor: .onPlate, systemImageName: "sun.max"))),
-            metadata: WakeAlarmData(), tintColor: .plate)
+                alert: .init(title: "Time to get up", stopButton: AlarmButton(text: "Stop", textColor: .ink, systemImageName: "sun.max"))),
+            metadata: WakeAlarmData(), tintColor: .paper)
         let configuration = AlarmManager.AlarmConfiguration<WakeAlarmData>.alarm(
             schedule: .fixed(next), attributes: attributes,
             stopIntent: WakeStopIntent(alarmID: newID.uuidString), sound: .named("wake.wav"))

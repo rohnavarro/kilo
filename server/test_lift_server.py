@@ -347,6 +347,9 @@ class ServerTest(unittest.TestCase):
         receipt = self.receipt()[1]
         self.assertEqual((receipt["penalty"], receipt["done"], receipt["reviewDue"], receipt["unlock"]),
                          (["twoInARow"], True, False, False))
+        self.put_day("2026-12-17", 4)  # homeCardio has the highest number but is not the gym
+        receipt = self.receipt()[1]
+        self.assertEqual((receipt["proof"], receipt["done"], receipt["unlock"]), ("homeCardio", True, False))
         self.put_day("2026-12-17", 2)
         self.assertTrue(self.receipt()[1]["unlock"])
         self.assertIn("penalty day: only the gym unlocks", self.get(f"/{SECRET}/")[2])

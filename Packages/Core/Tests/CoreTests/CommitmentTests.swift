@@ -70,3 +70,56 @@ private let rules = CommitmentRules()
     #expect(!rules.status(today: "2026-12-17", proofs: proofs).isWeekComplete)
     #expect(rules.status(today: "2026-12-17", proofs: proofs.merging(["2026-12-17": .atGym]) { _, b in b }).isWeekComplete)
 }
+
+@Test func homeCardioRanksBetweenLeavingAndTheGym() {
+    let ordered: [Proof] = [.none, .leftHome, .homeCardio, .atGym, .workout]
+    #expect([Proof.workout, .homeCardio, .none, .atGym, .leftHome].sorted() == ordered)
+    #expect(Proof.homeCardio.rawValue == 4)
+}
+
+@Test func homeCardioUnlocksANormalDayButNotAPenaltyDay() {
+    let normal = rules.status(today: "2026-12-16", proofs: ["2026-12-16": .homeCardio])
+    #expect(normal.doneToday && normal.unlockedToday)
+    let penalty = rules.status(today: "2027-01-13", proofs: ["2026-12-21": .leftHome, "2027-01-13": .homeCardio])
+    #expect(penalty.doneToday && !penalty.unlockedToday && penalty.gymDue)
+}
+
+@Test func twentyMinutesOfTheWatchsIndoorWalkingAndRunningCount() {
+    let zone = TimeZone(identifier: "America/Sao_Paulo")!
+    let morning = Days.noon("2026-12-16", in: zone)
+    func walk(_ minutes: Double, at start: Date = morning, change: (inout HealthWorkout) -> Void = { _ in }) -> HealthWorkout {
+        var workout = HealthWorkout(isWalkOrRun: true, isIndoor: true, isTyped: false, isFromWatch: true, isOwn: false, start: start, duration: minutes * 60)
+        change(&workout)
+        return workout
+    }
+    let days = { CommitmentRules.homeCardioDays($0, in: zone) }
+    #expect(days([walk(19)]).isEmpty)
+    #expect(days([walk(20)]) == ["2026-12-16"])
+    #expect(days([walk(10), walk(10)]) == ["2026-12-16"])
+    // Split over two local days.
+    #expect(days([walk(10), walk(10, at: morning.addingTimeInterval(86_400))]).isEmpty)
+    // 23:50 belongs to the day it started in.
+    #expect(days([walk(30, at: morning.addingTimeInterval(11 * 3600 + 50 * 60))]) == ["2026-12-16"])
+    #expect(days([walk(30) { $0.isWalkOrRun = false }]).isEmpty)
+    #expect(days([walk(30) { $0.isIndoor = false }]).isEmpty)
+    #expect(days([walk(30) { $0.isTyped = true }]).isEmpty)
+    #expect(days([walk(30) { $0.isFromWatch = false }]).isEmpty)
+    #expect(days([walk(30) { $0.isOwn = true }]).isEmpty)
+}
+
+@Test func homeCardioIsKeptOverLeavingHomeAndTheGymUpgradesIt() {
+    let url = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).json")
+    defer { try? FileManager.default.removeItem(at: url) }
+    let store = CommitmentStore(url: url)
+    let day = "2026-12-16"
+    store.record(.homeCardio, on: day, at: Days.noon(day))
+    #expect(store.days[day]?.leftHomeAt == nil)
+    let left = Days.noon(day).addingTimeInterval(3600)
+    store.record(.leftHome, on: day, at: left)
+    #expect(store.proof(on: day) == .homeCardio)
+    #expect(store.days[day]?.leftHomeAt == left)
+    store.record(.atGym, on: day, at: left)
+    #expect(store.proof(on: day) == .atGym)
+    store.record(.homeCardio, on: day, at: left)
+    #expect(store.proof(on: day) == .atGym)
+}

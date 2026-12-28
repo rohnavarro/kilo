@@ -3,7 +3,38 @@ import Foundation
 /// How sure we are that a day counts, from weakest to strongest.
 public enum Proof: Int, Codable, Comparable, Sendable {
     case none, leftHome, atGym, workout
-    public static func < (a: Proof, b: Proof) -> Bool { a.rawValue < b.rawValue }
+    /// Cardio at home (`HealthWorkout`). Last because raw values are saved on the phone and the server, though it ranks below the gym.
+    case homeCardio
+
+    private var strength: Int {
+        switch self {
+        case .none: 0
+        case .leftHome: 1
+        case .homeCardio: 2
+        case .atGym: 3
+        case .workout: 4
+        }
+    }
+
+    public static func < (a: Proof, b: Proof) -> Bool { a.strength < b.strength }
+}
+
+/// A workout of Apple Health, reduced to what tells whether it was cardio at home.
+public struct HealthWorkout: Sendable {
+    public var isWalkOrRun, isIndoor, isTyped, isFromWatch, isOwn: Bool
+    public var start: Date
+    /// Without the pauses.
+    public var duration: TimeInterval
+
+    public init(isWalkOrRun: Bool, isIndoor: Bool, isTyped: Bool, isFromWatch: Bool, isOwn: Bool, start: Date, duration: TimeInterval) {
+        self.isWalkOrRun = isWalkOrRun
+        self.isIndoor = isIndoor
+        self.isTyped = isTyped
+        self.isFromWatch = isFromWatch
+        self.isOwn = isOwn
+        self.start = start
+        self.duration = duration
+    }
 }
 
 /// A change of the training days or of the vacations. It is recorded when asked and counts from `day`, never earlier,
@@ -37,6 +68,19 @@ public struct RuleChange: Codable, Equatable, Sendable {
 public struct CommitmentRules: Codable, Equatable, Sendable {
     /// The weakest proof that still makes a day count.
     public var minimumProof = Proof.leftHome
+    /// This much indoor walking or running in a day, on the treadmill at home, counts it without leaving.
+    public static let homeCardioMinimum: TimeInterval = 20 * 60
+
+    /// The days proven by cardio at home: the watch's indoor walks and runs, added up on the local day each started.
+    /// Hand-typed ones never count, nor the app's own (the watch's smart alarm runs a walking session).
+    public static func homeCardioDays(_ workouts: [HealthWorkout], in zone: TimeZone = .current) -> Set<String> {
+        var seconds: [String: TimeInterval] = [:]
+        for workout in workouts where workout.isWalkOrRun && workout.isIndoor && workout.isFromWatch && !workout.isTyped && !workout.isOwn {
+            seconds[Days.key(workout.start, in: zone), default: 0] += workout.duration
+        }
+        return Set(seconds.filter { $0.value >= homeCardioMinimum }.keys)
+    }
+
     /// Leaving this far from home counts as leaving.
     public var homeRadiusMeters = 200.0
     /// Leaving usually happens before noon and never after this hour, so from it the coach knows you stayed home
@@ -138,9 +182,9 @@ public struct WeekStatus: Equatable, Sendable {
     public let plannedToday: Bool
     /// Empty on a normal day. On a penalty day only the gym counts and the review no longer unlocks anything.
     public let penalty: [PenaltyReason]
-    /// Today's proof already lifts the lock: leaving home, or only the gym on a penalty day.
+    /// Today's proof already lifts the lock: leaving home or cardio there, or only the gym on a penalty day.
     public let unlockedToday: Bool
-    /// Left home on a penalty day: the day counts, but only the gym unlocks it.
+    /// Left home or did cardio there on a penalty day: the day counts, but only the gym unlocks it.
     public var gymDue: Bool { doneToday && !unlockedToday }
     /// The week's goal is met: any day counts toward it, planned or not. A week that is all vacation has no goal to meet,
     /// and while the gym is still due there is nothing to cheer.

@@ -240,18 +240,18 @@ import UserNotifications
             return ""
         case .morning, .eve:
             lines = [
-                streak > 1 ? String(localized: "Shoes on before noon, deal?\nStay in today and your \(streak)-day streak goes to zero.") : String(localized: "Shoes on before noon, deal?"),
+                streak > 1 ? String(localized: "Shoes on before noon, deal?\nSkip today and your \(streak)-day streak goes to zero.") : String(localized: "Shoes on before noon, deal?"),
                 String(localized: "Ten minutes out of the house already count.\nThere is no smaller excuse than that."),
             ]
         case .mustGo:
             lines = [
                 String(localized: "It's 11 a.m.\nYou're still there, aren't you.\nToday can't be skipped. You know why."),
-                String(localized: "I'm looking at the clock.\nLeave now, or I write \"stayed home\" with date and everything."),
+                String(localized: "I'm looking at the clock.\nMove now, or I write \"skipped\" with date and everything."),
             ]
         case .lastCall:
             lines = streak > 1
                 ? [
-                    String(localized: "It's 2 p.m.\nIf you don't leave today, your \(streak)-day streak goes to zero.\nAnd tomorrow there's no day off."),
+                    String(localized: "It's 2 p.m.\nIf you skip today, your \(streak)-day streak goes to zero.\nAnd tomorrow there's no day off."),
                     String(localized: "\(streak) days.\nYou're going to throw that away for a couch?"),
                 ]
                 : [
@@ -266,7 +266,7 @@ import UserNotifications
         case .penalty: return ""
         case .checkIn:
             lines = [
-                String(localized: "It's 3 p.m. So, what happened?\nIf you don't leave, today goes down as a miss."),
+                String(localized: "It's 3 p.m. So, what happened?\nIf you skip today, it goes down as a miss."),
                 String(localized: "I waited until 3.\nAre you leaving, or are you going to explain it to me in the report?"),
             ]
         case .workoutDone:

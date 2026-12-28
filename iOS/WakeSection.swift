@@ -50,7 +50,7 @@ struct WakeSection: View {
                 }
             }
         } footer: {
-            Text("The same time every day: inside the window, the watch wakes you in light sleep, and the alarm rings at its end at the latest. Until you leave home, only the apps you choose stay open. The oath needs the front camera; the image never leaves the iPhone.")
+            Text("The same time every day: inside the window, the watch wakes you in light sleep, and the alarm rings at its end at the latest. Until you leave home or do 20 minutes on the treadmill, only the apps you choose stay open. The oath needs the front camera; the image never leaves the iPhone.")
         }
         .onChange(of: allowed) { WakeShared.allowed = allowed }
         .onChange(of: windowStart) { saveWindow() }

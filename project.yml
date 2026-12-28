@@ -1,5 +1,5 @@
 # Source of truth for the Xcode project. Never edit the generated .xcodeproj.
-name: Lift
+name: Kilo
 options:
   bundleIdPrefix: dev.rodrigonava
   developmentLanguage: en
@@ -18,6 +18,10 @@ settings:
 packages:
   Core:
     path: Packages/Core
+  # The exercises in 3D. Its data folder comes from the same checkout, in "Copy the 3D exercises".
+  talktofit-3d-exercises:
+    url: https://github.com/rohnavarro/talktofit-3d-exercises
+    revision: f28f0b3bc43bdb826dd366a48aceba1b00261d20
 targets:
   PhoneApp:
     type: application
@@ -32,12 +36,26 @@ targets:
       - {path: Figures/figures.json, buildPhase: resources}
       - {path: Figures/small, type: folder, buildPhase: resources}
       - {path: Figures/large, type: folder, buildPhase: resources}
+      - {path: Figures/light, type: folder, buildPhase: resources}
     dependencies:
       - package: Core
+      - {package: talktofit-3d-exercises, product: ExercisePlayer}
       - target: WatchApp
       - target: WakeMonitor
       - target: WakeShield
       - target: Widgets
+    postBuildScripts:
+      # About 185 MB, so they stay out of this repository. Only the male body: the other one doubles that.
+      - name: Copy the 3D exercises
+        basedOnDependencyAnalysis: false
+        script: |
+          set -e
+          package="${BUILD_DIR%/Build/*}/SourcePackages/checkouts/talktofit-3d-exercises"
+          target="$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/exercises3d"
+          test -f "$package/data/catalog.json"
+          mkdir -p "$target"
+          rsync -rt --delete --exclude '*-female.*' --exclude female.jpg --exclude LICENSE "$package/data/" "$target/"
+          cp -f "$package/LICENSE" "$target/LICENSE"
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID)
@@ -51,7 +69,7 @@ targets:
         CFBundleLocalizations: [en, pt-BR]
         ITSAppUsesNonExemptEncryption: false
         NSMotionUsageDescription: Motion sensors are recorded to detect your sets and count reps.
-        NSHealthShareUsageDescription: Heart rate is recorded together with your sets. Your sleep, with its stages, heart rate and its variability, breathing, wrist temperature and blood oxygen, shows in the Sleep tab, sets the morning alarm and helps the coach; with a Claude key or a server of yours, it is sent to Claude and to that server. Your weight sets your daily calorie goal, and your steps and active calories show in each day's summary.
+        NSHealthShareUsageDescription: Heart rate is recorded together with your sets. Your sleep, with its stages, heart rate and its variability, breathing, wrist temperature and blood oxygen, shows in the Sleep tab, sets the morning alarm and helps the coach; with a Claude key or a server of yours, it is sent to Claude and to that server. Your weight sets your daily calorie goal, and your steps and active calories show in each day's summary. Indoor walks and runs recorded by your Apple Watch count the day as cardio at home.
         NSHealthUpdateUsageDescription: Your workouts, scale weighings and the meals and water you log are saved to Apple Health, and a workout session keeps the sensors running.
         NSAlarmKitUsageDescription: The morning alarm wakes you inside your window so you get up and leave home to train.
         NSCameraUsageDescription: The front camera checks that you are reading the morning oath; that image stays on this iPhone and is never saved. The back camera reads barcodes and photographs your meals to estimate their calories.
@@ -68,6 +86,8 @@ targets:
       path: Generated/Phone.entitlements
       properties:
         com.apple.developer.healthkit: true
+        # A workout recorded by the watch wakes the app, so cardio at home lifts the block (iOS/HomeCardio.swift).
+        com.apple.developer.healthkit.background-delivery: true
         com.apple.developer.family-controls: true
         com.apple.security.application-groups: [group.dev.rodrigonava.lift]
         com.apple.developer.weatherkit: true

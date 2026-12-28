@@ -7,7 +7,7 @@ extension Notification.Name {
     static let openKilo = Notification.Name("openKilo")
 }
 
-/// Kilo's word of the day, on Home's sky. Tapping it opens the chat.
+/// Kilo's word of the day, on Home's silk. Tapping it opens the chat.
 struct KiloWordCard: View {
     @Environment(Library.self) private var library
     @Environment(CoachSession.self) private var session
@@ -33,12 +33,11 @@ struct KiloWordCard: View {
                     .font(.poster(44))
                     .lineLimit(2)
                     .minimumScaleFactor(0.6)
+                    // Clear of the buttons beside the clock.
+                    .padding(.trailing, 100)
                 if !support.isEmpty {
-                    Text(verbatim: support)
-                        .font(.kilo(.subheadline))
-                        .foregroundStyle(.white.opacity(0.85))
-                        .lineLimit(2)
-                        .minimumScaleFactor(0.8)
+                    TaggedSentence(text: support)
+                        .font(.system(size: 18, weight: .medium))
                         .contentTransition(.opacity)
                 }
             }
@@ -124,7 +123,7 @@ extension KiloWord {
             WakeShared.isTest()
                 ? String(localized: "Test: only the gym would unlock.") : String(localized: "Only the gym unlocks today.")
         case .missedToday: String(localized: "Noted. Tomorrow we go.")
-        case .lastCall(streak: let days) where days >= 2: String(localized: "Stay in and \(days) days in a row go to zero.")
+        case .lastCall(streak: let days) where days >= 2: String(localized: "Skip today and \(days) days in a row go to zero.")
         default: week
         }
         let extra: String? = switch lines.dropFirst().first {
@@ -159,7 +158,7 @@ extension KiloWord.Line {
         case .done(let done, let toGo): String(localized: "Done for today. \(done) this week, \(toGo) to go.")
         case .training(let done, let toGo): String(localized: "\(done) this week, \(toGo) to go.")
         case .stillHome: String(localized: "Still home? The day won't train itself.")
-        case .lastCall(streak: 2...): String(localized: "Past 2 p.m. and nothing. Stay in and your streak goes back to zero.")
+        case .lastCall(streak: 2...): String(localized: "Past 2 p.m. and nothing. Skip today and your streak goes back to zero.")
         case .lastCall: String(localized: "Past 2 p.m. and nothing. Out the door, now.")
         case .twoInARow: String(localized: "Yesterday you didn't go. Today again? Not happening.")
         case .rest(let done, let toGo): String(localized: "Rest day. \(done) this week, \(toGo) to go.")

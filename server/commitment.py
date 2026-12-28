@@ -1,10 +1,14 @@
 """Weekly commitment status. Mirrors Core/Commitment.swift; both are tested against
 Packages/Core/Tests/CoreTests/fixtures/commitment-cases.json, so change them together.
 
-Days are "yyyy-MM-dd" strings; proofs map day -> int (none 0, leftHome 1, atGym 2, workout 3)."""
+Days are "yyyy-MM-dd" strings; proofs map day -> int (none 0, leftHome 1, atGym 2, workout 3, homeCardio 4).
+homeCardio (20 minutes of indoor walking or running by the watch, judged by the app) ranks between leftHome and atGym:
+it counts a day and lifts the block as leaving home does, but never on a penalty day."""
 from datetime import date, timedelta
 
 MINIMUM_PROOF = 1
+# The only proofs that unlock a penalty day: atGym and workout. Not a `>=`: homeCardio's number is higher but it ranks lower.
+GYM_PROOFS = (2, 3)
 # What rules every day before the user's first change; Core's CommitmentRules.startingTrainingDays and startingVacations.
 STARTING_TRAINING_DAYS = [1, 2, 3, 5, 6]  # Monday is 1; a planned day skipped is a miss; the weekly goal is how many
 STARTING_VACATIONS = [("2026-12-29", "2027-01-09")]  # both ends included

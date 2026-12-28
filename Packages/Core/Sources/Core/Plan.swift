@@ -123,7 +123,7 @@ extension CompletedWorkout {
 
 extension CommitmentStore {
     /// Records the day the workout started, if the workout counts as proof and the day already has the proof that
-    /// unlocks it (left home, or the gym on a penalty day): it strengthens a day, never replaces getting out.
+    /// unlocks it (left home or cardio there, or the gym on a penalty day): it strengthens a day, never replaces getting out.
     /// Otherwise three sets waved at home would beat leaving.
     public func record(_ workout: CompletedWorkout) {
         let day = Days.key(workout.startedAt)

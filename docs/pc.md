@@ -4,7 +4,7 @@ Contrato para o programa do PC (Arch Linux), que libera a sessão quando o dia d
 
 ## De onde vem
 
-O iPhone manda cada dia para o [servidor do Lift](../server/README.md). O servidor calcula o dia com as mesmas regras do app (`server/commitment.py` e `Core/Commitment.swift` passam pelos mesmos casos de teste), inclusive os dias de treino e as férias que o usuário mudou (`rules-<ms>.json`), cada dia com as regras que valiam para ele e assina o comprovante de hoje com Ed25519. A chave privada fica só no servidor (`/data/signing.key`, criada na primeira vez que ele sobe).
+O iPhone manda cada dia para o [servidor do Kilo](../server/README.md). O servidor calcula o dia com as mesmas regras do app (`server/commitment.py` e `Core/Commitment.swift` passam pelos mesmos casos de teste), inclusive os dias de treino e as férias que o usuário mudou (`rules-<ms>.json`), cada dia com as regras que valiam para ele e assina o comprovante de hoje com Ed25519. A chave privada fica só no servidor (`/data/signing.key`, criada na primeira vez que ele sobe).
 
 | Endereço | O que é |
 |---|---|
@@ -32,7 +32,7 @@ A assinatura cobre exatamente os bytes UTF-8 da string `receipt`. Confira a assi
 | Campo | Significado |
 |---|---|
 | `day` | O dia, `yyyy-MM-dd`, no fuso do servidor (`TZ`, `America/Sao_Paulo`). |
-| `proof` | A prova que conta: `none`, `leftHome`, `atGym` ou `workout`. Vira `none` se houve emergência aprovada. |
+| `proof` | A prova que conta: `none`, `leftHome`, `homeCardio` (20 minutos de esteira em casa), `atGym` ou `workout`, da mais fraca para a mais forte. Vira `none` se houve emergência aprovada. |
 | `done` | O dia está cumprido. |
 | `mustGoToday` | Hoje não dá para faltar (faltou ontem, ou a semana precisa de todos os dias que sobram). |
 | `vacation` | Dia de férias: não conta nem falha. |
@@ -41,7 +41,7 @@ A assinatura cobre exatamente os bytes UTF-8 da string `receipt`. Confira a assi
 | `reviewDue` | Ontem foi dia de treino perdido e o relatório da falta ainda não foi escrito no app. |
 | `penalty` | Dia de punição e por quê: `twoInARow` (duas faltas seguidas) e/ou `weekLost` (a semana não fecha mais a meta). Lista vazia nos outros dias. |
 | `test` | Período de teste (até 2027-01-10): `unlock` é sempre `true`. Com `penalty`, `reviewDue` ou `done: false`, o PC só avisa que estaria travado. |
-| `unlock` | Em `test`, sempre. Fora dele: sem `reviewDue`, e: em dia de punição, só com `proof` `atGym` ou `workout`; nos outros dias, com `done`, `vacation` ou `rest` sem `mustGoToday`. **É o único campo que decide** se libera. |
+| `unlock` | Em `test`, sempre. Fora dele: sem `reviewDue`, e: em dia de punição, só com `proof` `atGym` ou `workout` (`homeCardio` não); nos outros dias, com `done`, `vacation` ou `rest` sem `mustGoToday`. **É o único campo que decide** se libera. |
 | `validUntil` | Meia-noite seguinte, com fuso. Depois disso o comprovante não vale mais. |
 
 O mesmo conteúdo sempre gera o mesmo comprovante, então pode buscar a cada minuto sem custo.
@@ -93,7 +93,7 @@ openssl pkeyutl -verify -pubin -inkey /etc/lift/key.pem -rawin -in receipt.txt -
 - **Hoje** é o dia local em `America/Sao_Paulo`, o mesmo fuso do iPhone e do servidor, e vira à meia-noite. Mantenha o relógio do PC certo (NTP). Comprovante de outro dia não vale, nem guardado em disco.
 - **Libera** quando um comprovante de hoje, com assinatura válida, tem `unlock: true`. A sessão aberta não cai à meia-noite: só a próxima abertura pede o comprovante do novo dia.
 - **Relatório da falta:** com `reviewDue`, o PC continua travado, mesmo com o dia de hoje cumprido, até o relatório de ontem (gatilhos, o que aconteceu e o plano) ser escrito no app e chegar ao servidor. Mostre isso na tela.
-- **Dia de punição** (`penalty` não vazio): o PC fica travado o dia inteiro e só libera com a prova `atGym` ou maior. Sair de casa não basta. Mostre o motivo na tela.
+- **Dia de punição** (`penalty` não vazio): o PC fica travado o dia inteiro e só libera com a prova `atGym` ou `workout`. Sair de casa e o cardio em casa não bastam. Mostre o motivo na tela.
 - **Descanso:** num dia de descanso que não é obrigatório, o PC libera sem prova. Se faltou ontem (ou a semana precisa do dia), o descanso vira obrigatório e só libera com o dia cumprido.
 - **Ainda não cumprido:** mostre por quê (`mustGoToday`, `emergency`) e tente de novo a cada minuto. Sair de casa chega ao servidor alguns minutos depois, quando o iPhone manda o dia.
 - **Assinatura errada ou dia errado:** não libera. Não é falha de rede, é resposta adulterada.
@@ -121,4 +121,4 @@ Alternativas descartadas:
 1. Levar esta versão do servidor à `main` e dar deploy do app `lift-server` no Coolify do cacatua. Na primeira subida ele cria `/data/signing.key` no volume.
 2. Conferir que a variável `TZ` ficou `America/Sao_Paulo` no Coolify (o compose já traz esse padrão).
 3. Abrir `https://SERVIDOR/SENHA/`, copiar o endereço de leitura e baixar `https://SERVIDOR/key` para `/etc/lift/key.pem` no PC.
-4. Incluir o volume do Lift (dias e chave de assinatura) num backup. Perder a chave só obriga a copiar a nova chave pública para o PC.
+4. Incluir o volume do Kilo (dias e chave de assinatura) num backup. Perder a chave só obriga a copiar a nova chave pública para o PC.
