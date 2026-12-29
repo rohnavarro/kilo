@@ -67,6 +67,12 @@ def review_due(today, state, reviewed):
     return state["missedYesterday"] and not reviewed and add_days(-1, today) != TEST_UNTIL
 
 
+def trained(day, proofs, rules):
+    """Whether `day`'s proof is enough for it, as the Training tab shows it (Consistency.swift): on a penalty day only the gym is."""
+    proof = proofs.get(day, 0)
+    return proof in GYM_PROOFS if status(day, proofs, rules)["penalty"] else proof >= MINIMUM_PROOF
+
+
 def status(today, proofs, rules):
     def counts(day):
         return proofs.get(day, 0) >= MINIMUM_PROOF

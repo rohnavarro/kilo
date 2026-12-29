@@ -514,7 +514,7 @@ def page(t, today, counted, rows, state, token, panel_code, reviews, due, places
     `reviews` are (day, triggers, what happened, plan)."""
     marks = []
     for d in commitment.week(today):
-        if counted.get(d, 0) >= commitment.MINIMUM_PROOF:
+        if d <= today and commitment.trained(d, counted, rules):
             mark = t["ok"]
         elif commitment.is_vacation(d, rules):
             mark = t["vacation"]

@@ -187,3 +187,23 @@ private let atHome: [String: Proof] = ["2026-12-14": .leftHome, "2026-12-15": .l
     }
     #expect(planned == [.weighIn, .water, .lunch, .waterLate, .eve, .bedtime])
 }
+
+@Test func theFirstProofOfTheDayIsCheered() {
+    let cheer = { NudgeKind.cheer(from: $0, to: $1, reported: false) }
+    #expect(cheer(.none, .homeCardio) == .homeCardio)
+    #expect(cheer(.none, .leftHome) == .leftHome)
+    #expect(cheer(.none, .atGym) == .leftHome)
+    #expect(cheer(.homeCardio, .workout) == .workoutDone)
+    // Already cheered for leaving, and nothing new.
+    #expect(cheer(.leftHome, .homeCardio) == nil)
+    #expect(cheer(.homeCardio, .homeCardio) == nil)
+    #expect(cheer(.workout, .workout) == nil)
+    // After the miss report the day is a miss.
+    #expect(NudgeKind.cheer(from: .none, to: .homeCardio, reported: true) == nil)
+}
+
+@Test func theCardioCheerKnowsAPenaltyDayStillTakesTheGym() {
+    let request = Coach.nudgeRequest(NudgeKind.homeCardio.rawValue, gymOnly: true)
+    #expect(request.contains("treadmill at home"))
+    #expect(request.contains("only the gym does"))
+}
