@@ -3,7 +3,8 @@ import XCTest
 final class PhoneTests: XCTestCase {
     @MainActor func testWholeWorkout() {
         let app = launch("-scaleSample", "-workoutShowsList", "YES")
-        XCTAssertTrue(any("Superiores A", in: app).waitForExistence(timeout: 30))
+        // Not the routine's name: Home shows it only on a day that trains.
+        XCTAssertTrue(app.buttons["Treino"].firstMatch.waitForExistence(timeout: 30))
         tap(app.buttons["Treino"].firstMatch)
         // Left over when a previous attempt failed halfway.
         let running = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Continuar treino'")).firstMatch
