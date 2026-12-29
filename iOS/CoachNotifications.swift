@@ -33,10 +33,8 @@ import UserNotifications
                 // The app can live past midnight: a new day starts with no proof.
                 let before = last.day == today ? last.proof : .none
                 last = (today, proof)
-                if proof == .workout && before < .workout {
-                    Task { await post(.workoutDone, library: library) }
-                } else if before == .none && (proof == .leftHome || proof == .atGym) && !store.reportFiled(on: Days.key(Date())) {
-                    Task { await post(.leftHome, library: library) }
+                if let cheer = NudgeKind.cheer(from: before, to: proof, reported: store.reportFiled(on: today)) {
+                    Task { await post(cheer, library: library) }
                 }
                 Task { await reschedule(library: library) }
             }
@@ -151,7 +149,7 @@ import UserNotifications
         switch kind {
         case .penalty, .lastCall, .checkIn: .hot
         case .mustGo, .protein, .waterLate: .warm
-        case .leftHome, .workoutDone: .done
+        case .leftHome, .workoutDone, .homeCardio: .done
         default: .calm
         }
     }
@@ -161,7 +159,7 @@ import UserNotifications
         let day = facts.day
         // A penalty day before the gym: no text may say that leaving home is enough.
         let status = CommitmentStore.shared.status(today: day)
-        let gymOnly = !status.penalty.isEmpty && !status.unlockedToday && [.morning, .mustGo, .lastCall, .leftHome].contains(kind)
+        let gymOnly = !status.penalty.isEmpty && !status.unlockedToday && [.morning, .mustGo, .lastCall, .leftHome, .homeCardio].contains(kind)
         let fallback = detail ?? line(kind, facts: facts, gymOnly: gymOnly)
         let today = Days.key(Date())
         // Short timeout: the app may be woken in the background for only a few seconds.
@@ -227,6 +225,11 @@ import UserNotifications
                 ? String(localized: "You left.\nFor real, today would still take the gym.")
                 : String(localized: "You left.\nToday only the gym unlocks. Go.")
         }
+        if gymOnly && kind == .homeCardio {
+            return isTest
+                ? String(localized: "Treadmill done.\nFor real, today would still take the gym.")
+                : String(localized: "Treadmill done.\nToday only the gym unlocks. Go.")
+        }
         if gymOnly || kind == .penalty {
             return isTest
                 ? String(localized: "Today is a penalty day.\nFor real, only the gym would count. The test locks nothing, but I'm writing it down.\nThe test ends on Jan 10. Want to find out what it's like? I didn't.")
@@ -262,6 +265,11 @@ import UserNotifications
             lines = [
                 String(localized: "HEY\nYou left!! The day is safe.\nNow don't go back for \"just one thing\"."),
                 String(localized: "Finally.\nSince you're out… the gym is right there."),
+            ]
+        case .homeCardio:
+            lines = [
+                String(localized: "TWENTY MINUTES\nThe treadmill paid the day. I saw it.\nNow drink some water."),
+                String(localized: "You never opened the door and the day still counts.\nRespect."),
             ]
         case .penalty: return ""
         case .checkIn:

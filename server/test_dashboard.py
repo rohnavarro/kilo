@@ -1,7 +1,7 @@
 import json
 import re
 import unittest
-from datetime import datetime
+from datetime import datetime, timezone
 
 import test_lift_server as server
 from lift_server import read_token
@@ -103,6 +103,13 @@ class DashboardTest(unittest.TestCase):
                      "Dec 17, rest, penalty day, today", "Dec 18, planned"):
             self.assertIn(f'aria-label="{said}"', calendar)
         self.assertEqual(calendar.count("<tr>"), 13)
+
+    def test_cardio_at_home_does_not_pay_a_penalty_day(self):
+        self.now = datetime(2027, 1, 14, 15, 0, tzinfo=timezone.utc)  # Thursday, after the test period
+        for day, proof in [("2027-01-11", 0), ("2027-01-12", 0), ("2027-01-13", 4)]:
+            self.put_day(day, proof)
+        self.assertRegex(self.section(self.data(), "Last 12 weeks"), 'class="missed penalty" title="Jan 13,')
+        self.assertIn("<li>01-13 · missed · penalty day: only the gym unlocks</li>", self.get(f"/{SECRET}/", "en")[2])
 
     def test_calendar_judges_each_week_with_its_own_rules(self):
         for day, proof in [("2026-12-07", 1), ("2026-12-08", 1), ("2026-12-09", 1), ("2026-12-14", 1)]:

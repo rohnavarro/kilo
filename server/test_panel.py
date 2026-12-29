@@ -144,6 +144,19 @@ class PanelTest(unittest.TestCase):
         self.assertEqual([d["state"] for d in data["week"]], ["missed"] + ["vacation"] * 6)
         self.assertEqual((data["status"]["vacation"], data["status"]["daysLeft"], data["training"]["plan"]), (True, 0, None))
 
+    def test_cardio_at_home_does_not_pay_a_penalty_day(self):
+        self.now = datetime(2027, 1, 14, 15, 0, tzinfo=timezone.utc)  # Thursday, after the test period
+        self.put_day("2027-01-11", 0)
+        self.put_day("2027-01-12", 0)
+        self.put_day("2027-01-13", 4)  # a penalty day: two misses in a row
+        _, data = self.panel()
+        self.assertEqual(data["streak"], 0)
+        self.assertEqual([d["state"] for d in data["week"]][:3], ["missed"] * 3)
+        for proof, streak, state in ((2, 1, "done"), (3, 1, "done"), (1, 0, "missed")):
+            self.put_day("2027-01-13", proof)
+            _, data = self.panel()
+            self.assertEqual((data["streak"], data["week"][2]["state"]), (streak, state), proof)
+
     def test_odd_files_never_break_it(self):
         self.now = datetime(2026, 12, 18, 15, 0, tzinfo=timezone.utc)
         for body in ({"plans": "no"}, {"plans": [1, {"name": 2}, {"name": "A", "exercises": "x", "weekdays": 5}]}):

@@ -4,7 +4,7 @@ import Foundation
 public enum Coach {
     public static let name = "Kilo"
 
-    /// Asks for one notification text. `kind` is one of NudgeKind's raw values ("morning", "mustGo", "lastCall", "leftHome", "workoutDone", "eve", "checkIn", "penalty"); `detail` adds facts such as tomorrow's best time. `gymOnly` is a penalty day before the gym.
+    /// Asks for one notification text. `kind` is one of NudgeKind's raw values ("morning", "mustGo", "lastCall", "leftHome", "workoutDone", "homeCardio", "eve", "checkIn", "penalty"); `detail` adds facts such as tomorrow's best time. `gymOnly` is a penalty day before the gym.
     public static func nudgeRequest(_ kind: String, detail: String? = nil, gymOnly: Bool = false) -> String {
         let meanings = [
             "morning": "a \"let's go\" in the morning, to leave home before noon",
@@ -12,6 +12,7 @@ public enum Coach {
             "lastCall": "last chance before 15:00; propose the minimum of the day",
             "leftHome": "the user just left home; cheer",
             "workoutDone": "a workout was just recorded; cheer",
+            "homeCardio": "the user just did 20 minutes of cardio on the treadmill at home, without leaving; cheer",
             "eve": "tomorrow's best time to train and when to go to bed",
             "penalty": "today is a penalty day: only the gym unlocks the apps and the PC; say why plainly, without shaming and without softening, and point to the gym",
             "checkIn": "it is 15:00 and the user is still home on a training day: ask what is going on",

@@ -8324,6 +8324,50 @@
         }
       }
     },
+    "Treadmill done.\nFor real, today would still take the gym.": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "esteira feita\nvalendo, hoje ainda ia precisar da academia"
+          }
+        }
+      }
+    },
+    "Treadmill done.\nToday only the gym unlocks. Go.": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "esteira feita\nhoje só a academia libera. vai"
+          }
+        }
+      }
+    },
+    "TWENTY MINUTES\nThe treadmill paid the day. I saw it.\nNow drink some water.": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VINTE MINUTOS\na esteira pagou o dia. eu vi\nagora bebe uma água"
+          }
+        }
+      }
+    },
+    "You never opened the door and the day still counts.\nRespect.": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nem abriu a porta e o dia já conta\nrespeito"
+          }
+        }
+      }
+    },
     "You left.\nFor real, today would still take the gym.": {
       "extractionState": "manual",
       "localizations": {

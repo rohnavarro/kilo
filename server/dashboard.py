@@ -206,7 +206,7 @@ def calendar(t, today, counted, rules):
         return empty(t["no_days"])
 
     def state(day):
-        if counted.get(day, 0) >= commitment.MINIMUM_PROOF:
+        if commitment.trained(day, counted, rules):
             return "done"
         if commitment.is_vacation(day, rules):
             return "vacation"
@@ -214,7 +214,9 @@ def calendar(t, today, counted, rules):
             return "none"
         if not commitment.is_training_day(day, rules):
             return "rest"
-        missed = day < today and commitment.status(commitment.add_days(1, day), counted, rules)["missedYesterday"]
+        # A penalty day without the gym is missed even when its proof counts toward the week.
+        missed = day < today and (commitment.status(day, counted, rules)["penalty"]
+                                  or commitment.status(commitment.add_days(1, day), counted, rules)["missedYesterday"])
         return "missed" if missed else "planned"
 
     rows = []
