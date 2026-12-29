@@ -4,7 +4,7 @@ public enum NudgeKind: String, Codable, CaseIterable, Sendable {
     /// Today cannot be skipped.
     case mustGo, lastCall
     /// Sent right away when it happens, never planned.
-    case leftHome, workoutDone
+    case leftHome, workoutDone, homeCardio
     /// The evening before: tomorrow's best time to train.
     case eve
     /// A training day still at home at `checkInHour`: Kilo starts the talk.
@@ -17,7 +17,19 @@ public enum NudgeKind: String, Codable, CaseIterable, Sendable {
     case water, waterLate
 
     /// Posted the moment it happens, so it takes a place in the day but silences nothing around it.
-    var isImmediate: Bool { self == .leftHome || self == .workoutDone }
+    var isImmediate: Bool { self == .leftHome || self == .workoutDone || self == .homeCardio }
+
+    /// What to cheer at once when today's proof goes from `before` to `proof`; nil stays quiet.
+    /// Only the day's first proof is cheered, and not after the miss report; a workout always is.
+    public static func cheer(from before: Proof, to proof: Proof, reported: Bool) -> NudgeKind? {
+        if proof == .workout { return before < .workout ? .workoutDone : nil }
+        guard before == .none, !reported else { return nil }
+        return switch proof {
+        case .leftHome, .atGym: .leftHome
+        case .homeCardio: .homeCardio
+        case .none, .workout: nil
+        }
+    }
 
     /// Says a number or a fact of the app, so it is written by the app, never by Claude.
     public var isData: Bool { [.lunch, .protein, .weighIn, .bedtime, .water, .waterLate].contains(self) }

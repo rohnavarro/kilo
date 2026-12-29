@@ -131,7 +131,7 @@ def streak(today, counted, rules, worked):
     total, day = 0, today
     while first and day >= first:
         penalty = commitment.status(day, counted, rules)["penalty"]
-        if day in worked or counted.get(day, 0) >= (2 if penalty else commitment.MINIMUM_PROOF):
+        if day in worked or commitment.trained(day, counted, rules):
             total += 1
         elif day < today and (penalty or commitment.is_training_day(day, rules)):
             break  # missed; a rest day or today still open doesn't break it
@@ -139,10 +139,12 @@ def streak(today, counted, rules, worked):
     return total
 
 
-def week(today, counted, rules):
+def week(today, counted, rules, worked):
     states = []
     for day in commitment.week(today):
-        if counted.get(day, 0) >= commitment.MINIMUM_PROOF:
+        # A finished workout pays a penalty day too, as in streak; on its own it still doesn't count here.
+        counts = counted.get(day, 0) >= commitment.MINIMUM_PROOF
+        if counts and (day in worked or commitment.trained(day, counted, rules)):
             state = "done"
         elif commitment.is_vacation(day, rules):
             state = "vacation"
@@ -163,6 +165,7 @@ def data(db, today, zone, counted, rules, proof_names):
     reviewed = {day for day, in query(db, "SELECT day FROM reviews")}
     state = commitment.status(today, counted, rules)
     left = sum(1 for d in commitment.week(today) if d >= today and not commitment.is_vacation(d, rules))
+    worked = {day for _, _, day in workouts}
     received = query(db, "SELECT max(received_at) FROM files")
     return {
         "day": today, "test": today <= commitment.TEST_UNTIL,
@@ -176,8 +179,8 @@ def data(db, today, zone, counted, rules, proof_names):
             "reported": today in reviewed,
             "daysLeft": left - (1 if state["doneToday"] and not state["isVacation"] else 0),
         },
-        "streak": streak(today, counted, rules, {day for _, _, day in workouts}),
-        "week": week(today, counted, rules),
+        "streak": streak(today, counted, rules, worked),
+        "week": week(today, counted, rules, worked),
         "training": training(db, today, rules, workouts),
         "food": food(db, today, zone),
         "sleep": sleep(db),
